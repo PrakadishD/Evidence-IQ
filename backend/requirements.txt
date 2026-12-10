@@ -1,0 +1,10 @@
+# EvidenceIQ backend dependencies
+# Install with: pip install -r requirements.txt
+google-genai>=1.50.0        # Google's current Gemini SDK (from google import genai)
+langgraph>=1.0.0            # runs the agents as a graph (parallel researchers)
+fastapi>=0.115.0            # the web API the Next.js frontend calls
+uvicorn[standard]>=0.30.0   # the server that runs FastAPI
+pydantic>=2.7.0             # data shapes / validation
+python-dotenv>=1.0.0        # loads .env into environment variables
+pytest>=8.0.0               # tests (test_core.py)
+httpx>=0.27.0               # needed by FastAPI's TestClient in tests
