@@ -61,6 +61,7 @@ It measures how solid the evidence is, not whether the claim is true. A claim ca
 - One Gemini wrapper (`llm.py`) retries 429/500/503 errors with exponential backoff (2s, 4s, 8s, 16s + jitter).
 - Tolerant JSON parsing (`json_utils.py`) repairs code fences, chatty text and trailing commas, and never raises.
 - Every agent failure becomes a fallback value plus a warning shown in the UI. The app never crashes on a bad model reply.
+- If Google Search has no quota, researchers fall back to answering without search, clearly marked "no live search".
 
 ## Tech stack
 
@@ -82,6 +83,8 @@ uvicorn api:app --reload --port 8000
 ```
 
 Open http://localhost:8000/docs to try the API in the browser.
+
+> **Free-tier keys:** Google Search grounding is not included in the Gemini free tier (it needs billing turned on; the paid tier includes 5,000 free search prompts a month, see [pricing](https://ai.google.dev/gemini-api/docs/pricing)). Without it, add `ENABLE_SEARCH=false` to `backend/.env`: the researchers then answer from Gemini's own knowledge, with no sources, and the website shows a "no live search" warning. If search is on but returns 429, the app falls back automatically and pauses search for 10 minutes.
 
 **2. Frontend** (terminal 2)
 

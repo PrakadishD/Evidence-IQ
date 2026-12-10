@@ -27,6 +27,9 @@ export default function EvidenceList({ findings }: { findings: Finding[] }) {
                 {f.stance}
               </span>
               {f.stance !== "error" && <span className="text-xs text-slate-500">{f.confidence}% confident</span>}
+              {f.stance !== "error" && !f.grounded && (
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs text-slate-600">no live search</span>
+              )}
               <span className="ml-auto text-xs text-indigo-600 group-open:hidden">Show details ▾</span>
               <span className="ml-auto hidden text-xs text-indigo-600 group-open:inline">Hide ▴</span>
             </div>

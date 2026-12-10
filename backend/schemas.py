@@ -66,6 +66,7 @@ class Finding(BaseModel):
     summary: str
     sources: list[Source] = []
     search_queries: list[str] = []
+    grounded: bool = True  # False = answered without Google Search (no quota or ENABLE_SEARCH=false)
 
 
 class Insight(BaseModel):

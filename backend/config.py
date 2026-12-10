@@ -32,6 +32,13 @@ JUDGE_MODEL: str = os.getenv("JUDGE_MODEL", "").strip() or "gemini-3.8-flash"
 
 MAX_RETRIES: int = max(1, _int_env("MAX_RETRIES", 5))
 
+# Google Search grounding needs a paid (billing-enabled) Gemini key. Set ENABLE_SEARCH=false
+# to skip it: researchers then answer from the model's own knowledge, with no web sources.
+ENABLE_SEARCH: bool = os.getenv("ENABLE_SEARCH", "true").strip().lower() not in {"false", "0", "no", "off"}
+
+# If a search call fails with 429 (no quota), stop trying search for this many seconds.
+SEARCH_COOLDOWN_SECONDS: int = max(0, _int_env("SEARCH_COOLDOWN_SECONDS", 600))
+
 ALLOWED_ORIGINS: list[str] = [
     origin.strip()
     for origin in os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
@@ -67,6 +74,7 @@ if __name__ == "__main__":
     print("Research model:", RESEARCH_MODEL)
     print("Judge model   :", JUDGE_MODEL)
     print("Max retries   :", MAX_RETRIES)
+    print("Google Search :", "on" if ENABLE_SEARCH else "OFF (answers will have no web sources)")
     print("Allowed origins:", ALLOWED_ORIGINS)
     # Never print the key itself, only whether it exists.
     print("API key loaded:", "yes" if GEMINI_API_KEY else "NO (copy .env.example to .env and add it)")

@@ -169,6 +169,7 @@ def fake_gemini(monkeypatch):
 
     monkeypatch.setattr(llm, "generate_json", fake_json)
     monkeypatch.setattr(llm, "generate_grounded", fake_grounded)
+    monkeypatch.setattr(llm, "_search_blocked_until", 0.0)
     monkeypatch.setattr(config, "GEMINI_API_KEY", "test-key")
 
 
@@ -199,3 +200,47 @@ def test_api_stream(fake_gemini):
         body = "".join(r.iter_text())
     events = [line[len("event: "):] for line in body.splitlines() if line.startswith("event: ")]
     assert events[0] == "planner" and events.count("finding") == 3 and events[-1] == "result"
+
+
+# ---------------------------------------------------------------- no-search fallback
+@pytest.fixture
+def no_quota_gemini(monkeypatch):
+    calls = {"grounded": 0, "text": 0}
+
+    def fake_json(prompt, schema, model, system=None, temperature=0.2):
+        if schema.__name__ == "PlannerOutput":
+            return {"sub_questions": ["Q1?", "Q2?", "Q3?"]}
+        return {"verdict": "FALSE", "confidence": 60, "summary": "Probably false.", "key_evidence": ["x"],
+                "caveats": [], "insights": []}
+
+    def fake_grounded(prompt, model, system=None, temperature=0.2):
+        calls["grounded"] += 1
+        raise FakeAPIError(429)
+
+    def fake_text(prompt, model, system=None, temperature=0.2):
+        calls["text"] += 1
+        assert "cannot search the web" in prompt
+        return "From memory.\nSTANCE: refutes\nCONFIDENCE: 70\nSUMMARY: Unlikely."
+
+    monkeypatch.setattr(llm, "generate_json", fake_json)
+    monkeypatch.setattr(llm, "generate_grounded", fake_grounded)
+    monkeypatch.setattr(llm, "generate_text", fake_text)
+    monkeypatch.setattr(llm, "_search_blocked_until", 0.0)
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "test-key")
+    return calls
+
+
+def test_search_429_falls_back_to_plain_answer(no_quota_gemini):
+    result = graph.run_verification("Hot water kills the virus", "medical_myths")
+    assert all(f["stance"] == "refutes" and not f["grounded"] and f["sources"] == [] for f in result["findings"])
+    assert no_quota_gemini["text"] == 3
+    assert any("No live web search" in e for e in result["errors"])
+    assert not llm.search_available()  # search is paused after the 429
+    api.VerifyResult.model_validate(result)
+
+
+def test_enable_search_false_skips_search(no_quota_gemini, monkeypatch):
+    monkeypatch.setattr(config, "ENABLE_SEARCH", False)
+    result = graph.run_verification("Hot water kills the virus", "medical_myths")
+    assert no_quota_gemini["grounded"] == 0 and no_quota_gemini["text"] == 3
+    assert result["strength"]["source_coverage"] == 0.0

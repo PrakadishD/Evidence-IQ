@@ -33,6 +33,7 @@ export interface Finding {
   summary: string;
   sources: Source[];
   search_queries: string[];
+  grounded: boolean; // false = answered without Google Search, so no sources
 }
 
 export interface Insight {

@@ -8,10 +8,11 @@ through call_gemini(), which retries with exponential backoff when Google says
 Exponential backoff = wait 2s, then 4s, then 8s, then 16s between tries, plus a
 small random "jitter" so many requests don't all retry at the same instant.
 
-Two kinds of calls (never mixed, see SPEC section 4):
+Three kinds of calls (JSON mode and search are never mixed, see SPEC section 4):
   generate_json      -> JSON mode, NO Google Search
   generate_grounded  -> Google Search grounding, NO JSON mode; sources come from
                         grounding metadata, not from the model's text
+  generate_text      -> plain text, no search (the fallback when search has no quota)
 
 Test:  python llm.py      (needs GEMINI_API_KEY in .env; makes 2 real calls)
 """
@@ -31,6 +32,10 @@ RETRYABLE_CODES = {429, 500, 503}
 
 _client: genai.Client | None = None
 _client_lock = threading.Lock()
+
+# When a search call fails with 429 (e.g. a free-tier key with no search quota), we
+# remember the time and skip search for a while instead of waiting on retries every time.
+_search_blocked_until = 0.0
 
 
 def get_client() -> genai.Client:
@@ -133,6 +138,23 @@ def _extract_grounding(response: Any) -> tuple[list[dict], list[str]]:
     return sources, queries
 
 
+def generate_text(prompt: str, model: str, system: str | None = None, temperature: float = 0.2) -> str:
+    """A plain text answer: no JSON mode, no Google Search."""
+    cfg = types.GenerateContentConfig(temperature=temperature, system_instruction=system)
+    return _response_text(call_gemini(model, prompt, cfg))
+
+
+def search_available() -> bool:
+    """False if search is switched off in .env, or it recently failed with 429."""
+    return config.ENABLE_SEARCH and time.monotonic() >= _search_blocked_until
+
+
+def block_search() -> None:
+    """Called after a search call runs out of quota: skip search for SEARCH_COOLDOWN_SECONDS."""
+    global _search_blocked_until
+    _search_blocked_until = time.monotonic() + config.SEARCH_COOLDOWN_SECONDS
+
+
 def generate_grounded(prompt: str, model: str, system: str | None = None, temperature: float = 0.2) -> dict:
     """
     Ask Gemini with Google Search turned on.
@@ -159,6 +181,11 @@ if __name__ == "__main__":
         config.PLANNER_MODEL,
     )
     print("   ->", plan)
+
+    if not config.ENABLE_SEARCH:
+        print(f"\n2) ENABLE_SEARCH=false, so a plain call (no sources) with {config.RESEARCH_MODEL} ...")
+        print("   ->", generate_text("Does honey ever spoil? Answer in 2 sentences.", config.RESEARCH_MODEL))
+        raise SystemExit(0)
 
     print(f"\n2) Grounded call with {config.RESEARCH_MODEL} ...")
     result = generate_grounded("Does honey ever spoil? Answer in 2 sentences.", config.RESEARCH_MODEL)

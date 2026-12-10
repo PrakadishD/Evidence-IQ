@@ -71,18 +71,46 @@ def planner_node(state: dict) -> dict:
 
 
 # ---------------------------------------------------------------- researcher
+def _research_with_search(claim: str, question: str, mode: dict) -> dict:
+    result = llm.generate_grounded(
+        prompts.researcher_prompt(claim, question, mode, grounded=True),
+        config.RESEARCH_MODEL,
+        system=prompts.RESEARCHER_SYSTEM,
+        temperature=config.RESEARCH_TEMPERATURE,
+    )
+    return {**result, "grounded": True}
+
+
+def _research_without_search(claim: str, question: str, mode: dict) -> dict:
+    text = llm.generate_text(
+        prompts.researcher_prompt(claim, question, mode, grounded=False),
+        config.RESEARCH_MODEL,
+        system=prompts.RESEARCHER_NO_SEARCH_SYSTEM,
+        temperature=config.RESEARCH_TEMPERATURE,
+    )
+    return {"text": text, "sources": [], "search_queries": [], "grounded": False}
+
+
 def researcher_node(state: dict) -> dict:
     """state here is the small payload from Send(): claim, mode, question, index."""
     mode = modes.get_mode(state["mode"])
     index = state.get("index", 0)
     question = state["question"]
+    errors: list[str] = []
     try:
-        result = llm.generate_grounded(
-            prompts.researcher_prompt(state["claim"], question, mode),
-            config.RESEARCH_MODEL,
-            system=prompts.RESEARCHER_SYSTEM,
-            temperature=config.RESEARCH_TEMPERATURE,
-        )
+        result = None
+        if llm.search_available():
+            try:
+                result = _research_with_search(state["claim"], question, mode)
+            except llm.errors.APIError as exc:
+                if getattr(exc, "code", None) != 429:
+                    raise
+                # No search quota (free-tier keys have none): remember it and answer without search.
+                llm.block_search()
+                errors.append(f"Researcher {index + 1}: Google Search quota unavailable (429), answered without live sources.")
+        if result is None:
+            result = _research_without_search(state["claim"], question, mode)
+
         parsed = json_utils.parse_labeled_lines(result["text"])
         finding = {
             "index": index,
@@ -93,8 +121,9 @@ def researcher_node(state: dict) -> dict:
             "summary": parsed["summary"] or "No summary given.",
             "sources": result["sources"],
             "search_queries": result["search_queries"],
+            "grounded": result["grounded"],
         }
-        return {"findings": [finding], "errors": []}
+        return {"findings": [finding], "errors": errors}
     except Exception as exc:
         finding = {
             "index": index,
@@ -105,8 +134,9 @@ def researcher_node(state: dict) -> dict:
             "summary": "This researcher could not complete its search.",
             "sources": [],
             "search_queries": [],
+            "grounded": False,
         }
-        return {"findings": [finding], "errors": [f"Researcher {index + 1} failed ({_short_error(exc)})."]}
+        return {"findings": [finding], "errors": errors + [f"Researcher {index + 1} failed ({_short_error(exc)})."]}
 
 
 # ---------------------------------------------------------------- judge
@@ -146,6 +176,10 @@ def judge_node(state: dict) -> dict:
             errors.append(f"Judge failed ({_short_error(exc)}).")
         if judge is None:
             judge = fallback_judge("The judge step failed.").model_dump()
+
+    if usable and not any(f.get("grounded", True) for f in usable):
+        errors.append("No live web search was used (search quota unavailable or ENABLE_SEARCH=false), "
+                      "so this result has no sources. Treat it as a rough guide only.")
 
     judge["confidence"] = max(0, min(100, int(judge.get("confidence", 0))))
     strength = scoring.compute_strength(judge["verdict"], judge["confidence"], findings)

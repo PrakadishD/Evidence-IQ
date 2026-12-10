@@ -14,6 +14,12 @@ PLANNER_SYSTEM = (
     "whether the claim is true."
 )
 
+RESEARCHER_NO_SEARCH_SYSTEM = (
+    "You are a careful Researcher in a fact-checking team. You do NOT have web access right now, "
+    "so answer only from well-established knowledge. Name the organisations or studies you rely on, "
+    "never invent URLs, and say 'insufficient' when you are not sure or the topic may have changed recently."
+)
+
 RESEARCHER_SYSTEM = (
     "You are a careful Researcher in a fact-checking team. Use Google Search to find current, "
     "reliable evidence. Be factual and concise. Do not invent sources or URLs."
@@ -39,7 +45,12 @@ Rules:
 - Return JSON: {{"sub_questions": ["...", "...", "..."]}}"""
 
 
-def researcher_prompt(claim: str, question: str, mode: dict) -> str:
+def researcher_prompt(claim: str, question: str, mode: dict, grounded: bool = True) -> str:
+    how = (
+        "Search the web, then write"
+        if grounded
+        else "You cannot search the web, so using only well-established knowledge, write"
+    )
     return f"""Mode: {mode['name']}
 Original claim (for context): \"\"\"{claim}\"\"\"
 
@@ -47,7 +58,7 @@ Your question: {question}
 
 Source guidance: {mode['researcher_focus']}
 
-Search the web, then write a short answer (4-8 sentences) with the key facts, dates and
+{how} a short answer (4-8 sentences) with the key facts, dates and
 which organisations say what. After the answer, end with EXACTLY these three lines:
 
 STANCE: supports | refutes | mixed | insufficient
@@ -69,6 +80,7 @@ def _findings_for_judge(findings: list[dict]) -> str:
             f"Summary: {f.get('summary', '')}\n"
             f"Details: {f.get('answer', '')[:2500]}\n"
             f"Sources used: {', '.join(domains) if domains else 'none'}"
+            + ("" if f.get("grounded", True) else "\n(This researcher had NO live web search; treat it as weaker evidence.)")
         )
     return "\n\n".join(blocks)
 

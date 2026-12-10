@@ -20,6 +20,8 @@ function percent(x: number) {
 export default function VerdictCard({ result, disclaimer }: { result: VerifyResult; disclaimer?: string | null }) {
   const { judge, strength } = result;
   const verdict = VERDICT_STYLES[judge.verdict] ?? VERDICT_STYLES.UNVERIFIABLE;
+  const usable = result.findings.filter((f) => f.stance !== "error");
+  const noLiveSearch = usable.length > 0 && usable.every((f) => !f.grounded);
 
   return (
     <section className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -29,6 +31,13 @@ export default function VerdictCard({ result, disclaimer }: { result: VerifyResu
           Judge confidence {judge.confidence}% · checked in {result.elapsed_seconds}s
         </span>
       </div>
+
+      {noLiveSearch && (
+        <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          Live web search was not available for this check, so these answers come from the AI&apos;s own knowledge
+          and have no sources. Treat it as a rough guide only.
+        </p>
+      )}
 
       <p className="text-lg leading-relaxed">{judge.summary}</p>
 
