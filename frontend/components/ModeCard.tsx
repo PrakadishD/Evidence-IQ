@@ -1,21 +1,35 @@
-// components/ModeCard.tsx - one clickable card on the home page.
+// components/ModeCard.tsx - one clickable cell in the home page's mode grid.
 // <Link> from next/link moves to another page without a full page reload.
 
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { MODE_META, modeIndex } from "@/lib/modeMeta";
 import type { Mode } from "@/lib/types";
 
 export default function ModeCard({ mode }: { mode: Mode }) {
+  const Icon = MODE_META[mode.id]?.icon;
+
   return (
     <Link
       href={`/verify/${mode.id}`}
-      className="group flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+      className="group relative flex min-h-56 flex-col justify-between gap-8 bg-card p-6 transition-colors duration-200 hover:bg-ink hover:text-paper"
     >
-      <span className="text-3xl" aria-hidden>
-        {mode.icon}
-      </span>
-      <h2 className="text-lg font-semibold group-hover:text-indigo-600">{mode.name}</h2>
-      <p className="text-sm text-slate-600">{mode.tagline}</p>
-      <span className="mt-auto text-sm font-medium text-indigo-600">Start checking →</span>
+      <div className="flex items-start justify-between">
+        <span className="font-mono text-xs text-muted group-hover:text-paper/60">{modeIndex(mode.id)}</span>
+        {Icon ? (
+          <Icon className="h-6 w-6 text-ink/70 transition group-hover:text-signal" strokeWidth={1.5} />
+        ) : (
+          <span aria-hidden>{mode.icon}</span>
+        )}
+      </div>
+      <div className="flex flex-col gap-2">
+        <h2 className="font-serif text-3xl leading-none">{mode.name}</h2>
+        <p className="text-sm text-muted group-hover:text-paper/70">{mode.tagline}</p>
+      </div>
+      <ArrowUpRight
+        className="absolute bottom-6 right-6 h-5 w-5 -translate-x-1 translate-y-1 opacity-0 transition group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100"
+        strokeWidth={1.5}
+      />
     </Link>
   );
 }

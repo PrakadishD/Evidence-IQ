@@ -76,6 +76,12 @@ def test_score_ignores_error_findings_in_agreement():
     assert scoring.compute_strength("TRUE", 50, findings)["agreement"] == 1.0
 
 
+def test_score_capped_without_live_search():
+    findings = [{"stance": "refutes", "sources": [], "grounded": False}] * 3
+    s = scoring.compute_strength("FALSE", 100, findings)
+    assert s["score"] == 50 and s["label"] == "Moderate"
+
+
 def test_labels():
     assert [scoring.label_for(x) for x in (0, 39, 40, 69, 70, 100)] == \
         ["Weak", "Weak", "Moderate", "Moderate", "Strong", "Strong"]

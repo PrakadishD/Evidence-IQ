@@ -10,22 +10,24 @@ import ModeCard from "@/components/ModeCard";
 import { API_URL, getModes } from "@/lib/api";
 
 async function ModeGrid() {
-  // Fetch first, then build the JSX outside the try/catch (React's recommended pattern).
+  // Fetch first, then build the JSX outside any try/catch (React's recommended pattern).
   const modes = await getModes().catch(() => null);
 
   if (!modes) {
     return (
-      <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-sm text-amber-900">
-        <p className="font-semibold">Can&apos;t reach the backend at {API_URL}.</p>
-        <p className="mt-1">
-          Start it in another terminal: <code className="font-mono">cd backend &amp;&amp; uvicorn api:app --reload --port 8000</code>
+      <div className="border border-dashed border-signal/60 bg-card p-6 text-sm">
+        <p className="font-medium">Can&apos;t reach the backend at {API_URL}.</p>
+        <p className="mt-1 text-muted">
+          Start it in another terminal:{" "}
+          <code className="font-mono text-ink">cd backend &amp;&amp; uvicorn api:app --reload --port 8000</code>
         </p>
       </div>
     );
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    // gap-px on a coloured background draws thin 1px lines between the cells
+    <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
       {modes.map((mode) => (
         <ModeCard key={mode.id} mode={mode} />
       ))}
@@ -35,29 +37,53 @@ async function ModeGrid() {
 
 function ModeGridSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="h-44 animate-pulse rounded-2xl bg-slate-200" />
+        <div key={i} className="min-h-56 animate-pulse bg-card" />
       ))}
     </div>
   );
 }
 
+const PIPELINE = [
+  ["01", "Plan", "The claim is split into 3 searchable questions"],
+  ["02", "Research ×3", "Three agents investigate them in parallel"],
+  ["03", "Judge", "A verdict, the key evidence and a strength score"],
+];
+
 export default function HomePage() {
   return (
-    <div className="flex flex-col gap-10">
-      <section className="flex flex-col gap-4 text-center">
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          Don&apos;t share it until you&apos;ve <span className="text-indigo-600">checked it</span>.
-        </h1>
-        <p className="mx-auto max-w-2xl text-slate-600">
-          A planner splits your claim into 3 questions, three AI researchers search the live web in parallel, and a
-          judge gives a verdict with sources and an evidence strength score.
-        </p>
+    <div className="flex flex-col gap-16">
+      <section className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+        <div className="flex flex-col gap-6">
+          <span className="eyebrow">Multi-agent fact verification</span>
+          <h1 className="font-serif text-6xl leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
+            Check it <em className="text-signal">before</em> you share it.
+          </h1>
+          <p className="max-w-xl text-lg text-muted">
+            Paste a forward, a headline or a health tip. EvidenceIQ breaks it down, researches each part and tells you
+            how solid the evidence really is.
+          </p>
+        </div>
+
+        <ol className="flex flex-col border-t border-ink">
+          {PIPELINE.map(([n, title, text]) => (
+            <li key={n} className="grid grid-cols-[3rem_1fr] gap-2 border-b border-line py-4">
+              <span className="font-mono text-xs text-signal">{n}</span>
+              <div>
+                <p className="font-medium">{title}</p>
+                <p className="text-sm text-muted">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section>
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">Pick a mode</h2>
+      <section className="flex flex-col gap-5">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-serif text-3xl">Choose a mode</h2>
+          <span className="eyebrow">6 modes</span>
+        </div>
         <Suspense fallback={<ModeGridSkeleton />}>
           <ModeGrid />
         </Suspense>

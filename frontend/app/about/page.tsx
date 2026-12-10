@@ -7,24 +7,20 @@ export const metadata: Metadata = { title: "How it works - EvidenceIQ" };
 
 const STEPS = [
   {
-    icon: "🧭",
-    title: "1. Planner",
+    title: "Planner",
     text: "Gemini splits your claim into 3 smaller, searchable questions. Each mode tells it what to focus on, for example clinical evidence in Medical Myths or registrations in Due Diligence.",
   },
   {
-    icon: "🔍",
-    title: "2. Three researchers, in parallel",
-    text: "Each question goes to its own researcher agent. They run at the same time and use Gemini with Google Search grounding, so answers come from the live web. Source links are taken from Google's grounding metadata, never typed by the model.",
+    title: "Three researchers, in parallel",
+    text: "Each question goes to its own researcher agent, and all three run at the same time. With Google Search grounding they read the live web, and source links come from Google's grounding metadata, never typed by the model. Without search quota they answer from the model's own knowledge and are clearly marked.",
   },
   {
-    icon: "⚖️",
-    title: "3. Judge",
+    title: "Judge",
     text: "The judge reads all three findings and returns a verdict (True, Mostly true, Mixed, Mostly false, False or Unverifiable), the key evidence, caveats and mode-specific extras like a suggested reply.",
   },
   {
-    icon: "📊",
-    title: "4. Evidence strength score",
-    text: "Plain math, not AI: 50% judge confidence + 30% how many researchers agree with the verdict + 20% how many different websites were used. It says how solid the evidence is, not whether the claim is true.",
+    title: "Evidence strength score",
+    text: "Plain math, not AI: 50% judge confidence + 30% how many researchers agree with the verdict + 20% how many different websites were used, capped at 50 without live search. It measures how solid the evidence is, not whether the claim is true.",
   },
 ];
 
@@ -38,42 +34,41 @@ const STACK = [
 
 export default function AboutPage() {
   return (
-    <div className="flex flex-col gap-10">
-      <section className="flex flex-col gap-3">
-        <h1 className="text-3xl font-bold">How EvidenceIQ works</h1>
-        <p className="max-w-3xl text-slate-600">
-          EvidenceIQ is a multi-agent fact-checker. Instead of asking one AI for an answer, it splits the work between
-          specialised agents, makes them search the web, and shows you every source so you can check it yourself.
+    <div className="flex flex-col gap-16">
+      <section className="flex max-w-3xl flex-col gap-5">
+        <span className="eyebrow">How it works</span>
+        <h1 className="font-serif text-6xl leading-[0.95] sm:text-7xl">
+          One question is easy to fake. <em className="text-signal">Three</em> are harder.
+        </h1>
+        <p className="text-lg text-muted">
+          Instead of asking one AI for an answer, EvidenceIQ splits the work between specialised agents and shows every
+          step, so you can check the reasoning yourself.
         </p>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2">
-        {STEPS.map((step) => (
-          <div key={step.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="mb-2 text-3xl" aria-hidden>
-              {step.icon}
-            </div>
-            <h2 className="mb-2 text-lg font-semibold">{step.title}</h2>
-            <p className="text-sm text-slate-600">{step.text}</p>
+      <section className="border-t border-ink">
+        {STEPS.map((step, i) => (
+          <div key={step.title} className="grid gap-3 border-b border-line py-8 md:grid-cols-[6rem_16rem_1fr]">
+            <span className="font-serif text-5xl leading-none text-signal">{String(i + 1).padStart(2, "0")}</span>
+            <h2 className="font-serif text-3xl leading-tight">{step.title}</h2>
+            <p className="max-w-2xl text-muted">{step.text}</p>
           </div>
         ))}
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-lg font-semibold">Tech stack</h2>
-        <dl className="grid gap-3 sm:grid-cols-[10rem_1fr]">
+      <section className="flex flex-col gap-5">
+        <h2 className="font-serif text-3xl">Built with</h2>
+        <dl className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {STACK.map(([name, value]) => (
-            <div key={name} className="contents">
-              <dt className="font-medium">{name}</dt>
-              <dd className="text-sm text-slate-600">{value}</dd>
+            <div key={name} className="flex flex-col gap-2 bg-card p-5">
+              <dt className="eyebrow">{name}</dt>
+              <dd className="text-sm">{value}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <p className="text-xs text-slate-500">
-        EvidenceIQ can be wrong. It is a research helper, not medical, legal or financial advice.
-      </p>
+      <p className="eyebrow">EvidenceIQ can be wrong. It is a research helper, not medical, legal or financial advice.</p>
     </div>
   );
 }

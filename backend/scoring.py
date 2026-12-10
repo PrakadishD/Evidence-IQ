@@ -7,6 +7,8 @@ It's plain Python math so you can explain every point of it in an interview:
 
   score = 100 x (0.5 x judge_confidence + 0.3 x agreement + 0.2 x source_coverage)
 
+If no researcher used live web search, the score is capped at 50 (Moderate at most).
+
 Test:  python scoring.py
 """
 from urllib.parse import urlparse
@@ -22,6 +24,7 @@ VERDICT_TO_STANCE = {
 }
 
 MAX_DOMAINS = 6  # 6 or more different websites = full source coverage
+NO_SEARCH_CAP = 50  # without live web search there are no sources, so the score can't be "Strong"
 
 
 def _domain(source: dict) -> str:
@@ -59,6 +62,8 @@ def compute_strength(verdict: str, judge_confidence: int, findings: list[dict]) 
 
     score = round(100 * (0.5 * judge_confidence / 100 + 0.3 * agreement + 0.2 * source_coverage))
     score = max(0, min(100, score))
+    if not any(f.get("grounded", True) for f in usable):
+        score = min(score, NO_SEARCH_CAP)
     return {
         "score": score,
         "label": label_for(score),
@@ -84,6 +89,10 @@ if __name__ == "__main__":
             [{"stance": "mixed", "sources": src("a.com")},
              {"stance": "mixed", "sources": src("b.com")},
              {"stance": "supports", "sources": src("c.com")}],
+        ),
+        "No live search (capped at 50)": (
+            "FALSE", 100,
+            [{"stance": "refutes", "sources": [], "grounded": False}] * 3,
         ),
         "All researchers errored": (
             "UNVERIFIABLE", 0,

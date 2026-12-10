@@ -54,6 +54,8 @@ score = 100 × (0.5 × judge confidence
 Weak 0–39 · Moderate 40–69 · Strong 70–100
 ```
 
+If no researcher used live web search, the score is capped at 50, because answers without sources can't be "Strong".
+
 It measures how solid the evidence is, not whether the claim is true. A claim can be **False** with a **Strong** score.
 
 ### Reliability

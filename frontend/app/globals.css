@@ -1,19 +1,66 @@
 @import "tailwindcss";
 
-:root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-}
-
+/*
+  EvidenceIQ design tokens.
+  An "editorial fact-check" look: warm paper background, ink-black text,
+  a serif display font for headlines and one signal colour for emphasis.
+  @theme makes each variable usable as a Tailwind class, e.g. bg-paper, text-ink, border-line.
+*/
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-paper: #f6f5f0;
+  --color-card: #fdfcf8;
+  --color-ink: #141412;
+  --color-muted: #6f6d66;
+  --color-line: #dedbd0;
+  --color-signal: #e0481a;
+
+  --color-true: #1f7a4d;
+  --color-false: #c2361b;
+  --color-mixed: #b7791f;
+  --color-unknown: #6f6d66;
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: white;
+}
+
+/* Small uppercase mono label used all over the UI */
+.eyebrow {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+/* Fade-and-rise animation for results as they stream in */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
 }

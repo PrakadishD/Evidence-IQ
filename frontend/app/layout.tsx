@@ -3,47 +3,60 @@
 // and it stays on screen when you move between pages.
 
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
+// next/font downloads fonts at build time and serves them from your own site (fast, no layout jump).
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+});
 
 export const metadata: Metadata = {
-  title: "EvidenceIQ - AI fact verification",
+  title: "EvidenceIQ - check it before you share it",
   description:
-    "A planner, three web-grounded researchers and a judge verify any claim with cited sources and an evidence strength score.",
+    "A planner, three researchers and a judge verify any claim and show an evidence strength score.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
-        <header className="border-b border-slate-200 bg-white">
-          <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-            <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
-              <span aria-hidden>🧠</span>
-              <span>
-                Evidence<span className="text-indigo-600">IQ</span>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col">
+        <header className="sticky top-0 z-10 border-b border-line bg-paper/85 backdrop-blur">
+          <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
+            <Link href="/" className="flex items-baseline gap-2">
+              <span className="font-serif text-2xl leading-none">
+                Evidence<span className="italic text-signal">IQ</span>
               </span>
+              <span className="eyebrow hidden sm:inline">fact verification</span>
             </Link>
-            <div className="flex gap-6 text-sm font-medium text-slate-600">
-              <Link href="/" className="hover:text-indigo-600">
+            <div className="flex items-center gap-6 font-mono text-xs uppercase tracking-wider">
+              <Link href="/" className="text-muted transition hover:text-ink">
                 Modes
               </Link>
-              <Link href="/about" className="hover:text-indigo-600">
+              <Link href="/about" className="text-muted transition hover:text-ink">
                 How it works
               </Link>
             </div>
           </nav>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 sm:py-16">{children}</main>
 
-        <footer className="border-t border-slate-200 bg-white">
-          <div className="mx-auto max-w-5xl px-4 py-6 text-center text-xs text-slate-500">
-            EvidenceIQ uses AI and live web search. It can make mistakes, so always check the sources.
+        <footer className="border-t border-line">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+            <span className="font-serif text-lg">
+              Evidence<span className="italic text-signal">IQ</span>
+            </span>
+            <span className="eyebrow">AI can be wrong. Always open the sources.</span>
           </div>
         </footer>
       </body>

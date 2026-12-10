@@ -1,6 +1,7 @@
-// components/AgentProgress.tsx - the live "who is working now" panel.
+// components/AgentProgress.tsx - the live pipeline: who is working right now.
 // It gets plain props from the verify page and just draws them, so it has no state of its own.
 
+import { Check, LoaderCircle, X } from "lucide-react";
 import type { Finding } from "@/lib/types";
 
 export type StepStatus = "waiting" | "running" | "done" | "error";
@@ -10,55 +11,75 @@ interface Props {
   subQuestions: string[];
   findings: Finding[];
   judgeStatus: StepStatus;
+  elapsed: number;
 }
 
-function StatusIcon({ status }: { status: StepStatus }) {
-  if (status === "done") return <span className="text-green-600">✓</span>;
-  if (status === "error") return <span className="text-red-600">✕</span>;
+function Dot({ status }: { status: StepStatus }) {
+  const base = "relative z-[1] flex h-6 w-6 items-center justify-center rounded-full border";
+  if (status === "done")
+    return (
+      <span className={`${base} border-ink bg-ink text-paper`}>
+        <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+      </span>
+    );
+  if (status === "error")
+    return (
+      <span className={`${base} border-signal bg-signal text-white`}>
+        <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+      </span>
+    );
   if (status === "running")
     return (
-      <span
-        className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600"
-        aria-label="running"
-      />
+      <span className={`${base} border-signal bg-card text-signal`}>
+        <LoaderCircle className="h-3.5 w-3.5 animate-spin" strokeWidth={2.5} />
+      </span>
     );
-  return <span className="inline-block h-4 w-4 rounded-full border-2 border-slate-300" aria-label="waiting" />;
+  return <span className={`${base} border-line bg-card`} />;
 }
 
-function Step({ label, status, detail }: { label: string; status: StepStatus; detail?: string }) {
-  const colour = status === "waiting" ? "text-slate-400" : "text-slate-900";
+function Step({ tag, label, status, detail }: { tag: string; label: string; status: StepStatus; detail?: string }) {
   return (
-    <li className="flex items-start gap-3">
-      <span className="mt-0.5 flex w-5 justify-center">
-        <StatusIcon status={status} />
-      </span>
-      <div className={colour}>
-        <p className="font-medium">{label}</p>
-        {detail && <p className="text-sm text-slate-600">{detail}</p>}
+    <li className="relative grid grid-cols-[1.5rem_1fr] gap-4 pb-6 last:pb-0">
+      <Dot status={status} />
+      <div className={status === "waiting" ? "opacity-45" : ""}>
+        <div className="flex items-baseline gap-3">
+          <span className="font-mono text-[0.7rem] uppercase tracking-wider text-muted">{tag}</span>
+          <span className="font-medium">{label}</span>
+        </div>
+        {detail && <p className="rise mt-1 text-sm text-muted">{detail}</p>}
       </div>
     </li>
   );
 }
 
-export default function AgentProgress({ plannerStatus, subQuestions, findings, judgeStatus }: Props) {
+export default function AgentProgress({ plannerStatus, subQuestions, findings, judgeStatus, elapsed }: Props) {
   return (
-    <ol className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <Step label="Planner: splitting the claim into 3 questions" status={plannerStatus} />
-      {[0, 1, 2].map((i) => {
-        const finding = findings.find((f) => f.index === i);
-        let status: StepStatus = "waiting";
-        if (finding) status = finding.stance === "error" ? "error" : "done";
-        else if (plannerStatus === "done") status = "running";
-        return (
-          <Step
-            key={i}
-            label={`Researcher ${i + 1}${finding ? `: ${finding.stance}` : ""}`}
-            status={status}
-            detail={subQuestions[i]}
-          />
-        );
-      })}
-      <Step label="Judge: weighing the evidence" status={judgeStatus} />
-    </ol>
+    <section className="border border-line bg-card p-6">
+      <div className="mb-6 flex items-baseline justify-between">
+        <span className="eyebrow">Live pipeline</span>
+        <span className="font-mono text-xs tabular-nums text-muted">{elapsed.toFixed(1)}s</span>
+      </div>
+      <ol className="relative">
+        {/* the thin vertical line behind the dots */}
+        <span className="absolute bottom-3 left-[11px] top-3 w-px bg-line" aria-hidden />
+        <Step tag="Plan" label="Splitting the claim into 3 questions" status={plannerStatus} />
+        {[0, 1, 2].map((i) => {
+          const finding = findings.find((f) => f.index === i);
+          let status: StepStatus = "waiting";
+          if (finding) status = finding.stance === "error" ? "error" : "done";
+          else if (plannerStatus === "done") status = "running";
+          return (
+            <Step
+              key={i}
+              tag={`Res ${i + 1}`}
+              label={finding ? `Done: ${finding.stance}` : status === "running" ? "Investigating…" : "Researcher"}
+              status={status}
+              detail={subQuestions[i]}
+            />
+          );
+        })}
+        <Step tag="Judge" label="Weighing the evidence" status={judgeStatus} />
+      </ol>
+    </section>
   );
 }
