@@ -37,8 +37,8 @@ export default function AboutPage() {
     <div className="flex flex-col gap-16">
       <section className="flex max-w-3xl flex-col gap-5">
         <span className="eyebrow">How it works</span>
-        <h1 className="font-serif text-6xl leading-[0.95] sm:text-7xl">
-          One question is easy to fake. <em className="text-signal">Three</em> are harder.
+        <h1 className="font-display font-semibold tracking-tight text-6xl leading-[0.95] sm:text-7xl">
+          One question is easy to fake. <span className="text-signal">Three</span> are harder.
         </h1>
         <p className="text-lg text-muted">
           Instead of asking one AI for an answer, EvidenceIQ splits the work between specialised agents and shows every
@@ -49,15 +49,15 @@ export default function AboutPage() {
       <section className="border-t border-ink">
         {STEPS.map((step, i) => (
           <div key={step.title} className="grid gap-3 border-b border-line py-8 md:grid-cols-[6rem_16rem_1fr]">
-            <span className="font-serif text-5xl leading-none text-signal">{String(i + 1).padStart(2, "0")}</span>
-            <h2 className="font-serif text-3xl leading-tight">{step.title}</h2>
+            <span className="font-display font-semibold tracking-tight text-5xl leading-none text-signal">{String(i + 1).padStart(2, "0")}</span>
+            <h2 className="font-display font-semibold tracking-tight text-3xl leading-tight">{step.title}</h2>
             <p className="max-w-2xl text-muted">{step.text}</p>
           </div>
         ))}
       </section>
 
       <section className="flex flex-col gap-5">
-        <h2 className="font-serif text-3xl">Built with</h2>
+        <h2 className="font-display font-semibold tracking-tight text-3xl">Built with</h2>
         <dl className="grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
           {STACK.map(([name, value]) => (
             <div key={name} className="flex flex-col gap-2 bg-card p-5">

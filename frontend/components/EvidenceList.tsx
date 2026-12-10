@@ -19,7 +19,7 @@ export default function EvidenceList({ findings }: { findings: Finding[] }) {
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-serif text-3xl">The research</h2>
+        <h2 className="font-display font-semibold tracking-tight text-3xl">The research</h2>
         <span className="eyebrow">{sorted.length} of 3 findings</span>
       </div>
 

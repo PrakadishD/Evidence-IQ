@@ -36,7 +36,7 @@ export default function VerdictCard({ result, disclaimer }: { result: VerifyResu
       <div className="grid gap-px bg-line md:grid-cols-[1.3fr_1fr]">
         <div className="flex flex-col gap-4 bg-card p-6 sm:p-8">
           <span className="eyebrow">Verdict</span>
-          <p className={`font-serif text-6xl leading-none sm:text-7xl ${verdict.color}`}>{verdict.label}</p>
+          <p className={`font-display font-semibold tracking-tight text-6xl leading-none sm:text-7xl ${verdict.color}`}>{verdict.label}</p>
           <p className="font-mono text-xs text-muted">
             Judge confidence {judge.confidence}% · {result.elapsed_seconds}s
           </p>
@@ -45,7 +45,7 @@ export default function VerdictCard({ result, disclaimer }: { result: VerifyResu
         <div className="flex flex-col gap-4 bg-card p-6 sm:p-8">
           <span className="eyebrow">Evidence strength</span>
           <p className="flex items-baseline gap-2">
-            <span className="font-serif text-6xl leading-none tabular-nums">{strength.score}</span>
+            <span className="font-display font-semibold tracking-tight text-6xl leading-none tabular-nums">{strength.score}</span>
             <span className="font-mono text-xs text-muted">/100</span>
             <span className={`ml-auto font-mono text-xs uppercase tracking-wider ${LABEL_COLOR[strength.label]}`}>
               {strength.label}
@@ -79,7 +79,7 @@ export default function VerdictCard({ result, disclaimer }: { result: VerifyResu
           </p>
         )}
 
-        <p className="font-serif text-2xl leading-snug sm:text-3xl">{judge.summary}</p>
+        <p className="font-display text-xl font-medium leading-snug tracking-tight sm:text-2xl">{judge.summary}</p>
 
         {judge.key_evidence.length > 0 && (
           <div className="flex flex-col gap-3">

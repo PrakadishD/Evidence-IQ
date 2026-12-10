@@ -57,8 +57,8 @@ export default function HomePage() {
       <section className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-end">
         <div className="flex flex-col gap-6">
           <span className="eyebrow">Multi-agent fact verification</span>
-          <h1 className="font-serif text-6xl leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
-            Check it <em className="text-signal">before</em> you share it.
+          <h1 className="font-display font-semibold text-5xl leading-[0.95] tracking-tighter sm:text-6xl lg:text-7xl">
+            Check it <span className="text-signal">before</span> you share it.
           </h1>
           <p className="max-w-xl text-lg text-muted">
             Paste a forward, a headline or a health tip. EvidenceIQ breaks it down, researches each part and tells you
@@ -81,7 +81,7 @@ export default function HomePage() {
 
       <section className="flex flex-col gap-5">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-serif text-3xl">Choose a mode</h2>
+          <h2 className="font-display font-semibold tracking-tight text-3xl">Choose a mode</h2>
           <span className="eyebrow">6 modes</span>
         </div>
         <Suspense fallback={<ModeGridSkeleton />}>

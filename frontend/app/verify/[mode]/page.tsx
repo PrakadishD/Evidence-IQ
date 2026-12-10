@@ -131,7 +131,7 @@ function VerifyScreen() {
         <div className="flex items-end justify-between gap-6 border-b border-ink pb-6">
           <div className="flex flex-col gap-3">
             <span className="eyebrow">Mode {modeIndex(modeId)}</span>
-            <h1 className="font-serif text-5xl leading-none sm:text-6xl">{mode?.name ?? "Loading…"}</h1>
+            <h1 className="font-display font-semibold tracking-tight text-5xl leading-none sm:text-6xl">{mode?.name ?? "Loading…"}</h1>
             <p className="text-muted">{mode?.tagline ?? " "}</p>
           </div>
           {Icon && <Icon className="hidden h-12 w-12 shrink-0 text-signal sm:block" strokeWidth={1.25} />}
@@ -150,7 +150,7 @@ function VerifyScreen() {
           {error && <p className="border-l-2 border-signal bg-card p-4 text-sm">{error}</p>}
 
           {started && claim && (
-            <blockquote className="rise border-l-2 border-ink pl-5 font-serif text-2xl italic leading-snug text-ink/80">
+            <blockquote className="rise border-l-2 border-ink pl-5 font-display text-xl font-medium leading-snug tracking-tight text-ink/80">
               “{claim}”
             </blockquote>
           )}

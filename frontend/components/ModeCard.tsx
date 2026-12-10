@@ -23,7 +23,7 @@ export default function ModeCard({ mode }: { mode: Mode }) {
         )}
       </div>
       <div className="flex flex-col gap-2">
-        <h2 className="font-serif text-3xl leading-none">{mode.name}</h2>
+        <h2 className="font-display font-semibold tracking-tight text-3xl leading-none">{mode.name}</h2>
         <p className="text-sm text-muted group-hover:text-paper/70">{mode.tagline}</p>
       </div>
       <ArrowUpRight
